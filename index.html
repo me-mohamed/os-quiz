@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS Chapter 2 — Practice Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --card: #1c2333;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #f78166;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(88,166,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(88,166,255,0.1);
+    border: 1px solid rgba(88,166,255,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+    background: linear-gradient(135deg, #e6edf3 0%, #58a6ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  /* Progress Bar */
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: fadeDown 0.6s ease 0.1s both;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #a371f7);
+    border-radius: 100px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    animation: fadeDown 0.6s ease 0.15s both;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s;
+    border: none;
+    background: none;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #0d1117;
+  }
+
+  .tab:hover:not(.active) {
+    color: var(--text);
+    background: var(--card);
+  }
+
+  /* Question Card */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 16px;
+    animation: slideUp 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #a371f7);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .question-card.answered::before { opacity: 1; }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .q-type {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  .q-type.tf { background: rgba(247,129,102,0.15); color: var(--accent2); border: 1px solid rgba(247,129,102,0.3); }
+  .q-type.mc { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+
+  .question-text {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    text-align: left;
+    width: 100%;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(88,166,255,0.06);
+    transform: translateX(4px);
+  }
+
+  .option:disabled { cursor: not-allowed; }
+
+  .option.correct {
+    border-color: var(--green);
+    background: rgba(63,185,80,0.1);
+    color: var(--green);
+  }
+
+  .option.wrong {
+    border-color: var(--red);
+    background: rgba(248,81,73,0.1);
+    color: var(--red);
+  }
+
+  .option.reveal {
+    border-color: var(--green);
+    background: rgba(63,185,80,0.06);
+    color: var(--green);
+    opacity: 0.7;
+  }
+
+  .opt-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option.correct .opt-key { background: var(--green); color: #0d1117; }
+  .option.wrong .opt-key { background: var(--red); color: #fff; }
+  .option.reveal .opt-key { background: var(--green); color: #0d1117; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .feedback.show { display: flex; align-items: flex-start; gap: 10px; }
+  .feedback.correct-fb { background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.3); color: var(--green); }
+  .feedback.wrong-fb { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); color: #ff7b72; }
+
+  .fb-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Score Panel */
+  .score-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+    display: none;
+    animation: slideUp 0.5s ease;
+  }
+
+  .score-panel.show { display: block; }
+
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    background: rgba(88,166,255,0.05);
+    box-shadow: 0 0 40px rgba(88,166,255,0.15);
+  }
+
+  .score-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .score-total {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .score-label {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .score-msg { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 28px;
+  }
+
+  .stat { text-align: center; }
+  .stat-val { font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat.correct .stat-val { color: var(--green); }
+  .stat.wrong .stat-val { color: var(--red); }
+  .stat.skip .stat-val { color: var(--yellow); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'Sora', sans-serif;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0d1117;
+  }
+
+  .btn-primary:hover { background: #79c0ff; transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    margin-left: 10px;
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Sections */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 32px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+
+  /* Answer key mode indicator */
+  .mode-banner {
+    background: rgba(210,153,34,0.1);
+    border: 1px solid rgba(210,153,34,0.3);
+    color: var(--yellow);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .mode-banner.show { display: flex; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="badge">Operating Systems · Chapter 2</div>
+    <h1>Practice Quiz</h1>
+    <p class="subtitle">OS Structures — True/False & Multiple Choice · 30 Questions</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 30</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('practice')">🎯 Practice Mode</button>
+    <button class="tab" onclick="setMode('answers')">📋 Answer Key</button>
+    <button class="tab" onclick="resetAll()">🔄 Reset</button>
+  </div>
+
+  <div class="mode-banner" id="modeBanner">
+    📋 Answer Key Mode — All correct answers are shown
+  </div>
+
+  <div id="quizContent"></div>
+
+  <div class="score-panel" id="scorePanel">
+    <div class="score-circle">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-total" id="scoreTot">/ 30</div>
+    </div>
+    <div class="score-label" id="scoreLabel">—</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <div class="stats">
+      <div class="stat correct"><div class="stat-val" id="statC">0</div><div class="stat-lbl">✅ Correct</div></div>
+      <div class="stat wrong"><div class="stat-val" id="statW">0</div><div class="stat-lbl">❌ Wrong</div></div>
+      <div class="stat skip"><div class="stat-val" id="statS">0</div><div class="stat-lbl">⏭ Skipped</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="resetAll()">Try Again</button>
+    <button class="btn btn-outline" onclick="setMode('answers')">View Answer Key</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  // ── TRUE / FALSE ──────────────────────────────────────────
+  {
+    type: 'tf', section: 'True / False',
+    q: 'A GUI (Graphical User Interface) uses icons, a mouse, and a keyboard as its primary interaction methods.',
+    options: ['True', 'False'],
+    answer: 0,
+    explanation: 'Correct! GUIs use a desktop metaphor with icons representing files and programs, navigated via mouse and keyboard.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'The CLI (Command-Line Interface) can only execute built-in commands and cannot run external programs.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. CLI commands can be built-in OR names of external programs stored on disk.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'System calls are typically written directly in Assembly language.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. System calls are typically written in a high-level language such as C or C++.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'POSIX API is used for UNIX, Linux, and Mac OS X systems.',
+    options: ['True', 'False'],
+    answer: 0,
+    explanation: 'Correct! POSIX (Portable Operating System Interface) is the standard API for UNIX-based systems including Linux and Mac OS X.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Resource Allocation in an OS only manages CPU cycles and ignores other resources.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. Resource Allocation manages CPU cycles, main memory, file storage, AND I/O devices.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'In a Microkernel structure, most OS functions are moved into user space.',
+    options: ['True', 'False'],
+    answer: 0,
+    explanation: 'Correct! Microkernel moves most kernel functions to user space, keeping only essential services (memory management, CPU scheduling, IPC) in kernel mode.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'The UNIX kernel sits above the system-call interface and below the physical hardware.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. The UNIX kernel sits BELOW the system-call interface and ABOVE the physical hardware.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Background services are launched at boot time and may run until the system shuts down.',
+    options: ['True', 'False'],
+    answer: 0,
+    explanation: 'Correct! Some background services run from boot to shutdown, providing facilities like disk checking, process scheduling, and printing.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Application programs are considered a core part of the Operating System.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. Application programs are run by users and are NOT considered part of the OS itself.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'In the Layered OS approach, each layer can use services from any other layer freely.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. In the Layered approach, each layer uses ONLY services from the layer directly BELOW it.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Error Detection in an OS only monitors hardware errors and ignores user program errors.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. Error Detection monitors errors in the CPU, memory hardware, I/O devices, AND user programs.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Mac OS X (Darwin) kernel is partly based on the Mach microkernel.',
+    options: ['True', 'False'],
+    answer: 0,
+    explanation: 'Correct! Mac OS X uses the Darwin kernel, which is partly based on the Mach microkernel architecture.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Modern operating systems are written entirely in Assembly language for efficiency.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. Modern OSes use a MIX: Assembly for the lowest levels, C for the main body, and C++/Python/shell scripts for system programs.'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Communications between processes can be achieved using shared memory or message passing.',
+    options: ['True', 'False'],
+    answer: 0,
+    explanation: 'Correct! The OS supports two communication models: shared memory (processes share a memory region) and message passing (OS moves packets/messages).'
+  },
+  {
+    type: 'tf', section: null,
+    q: 'Protection and Security are exactly the same concept in operating systems.',
+    options: ['True', 'False'],
+    answer: 1,
+    explanation: 'False. Protection controls access to system resources, while Security defends against external threats through user authentication and defending I/O devices.'
+  },
+
+  // ── MULTIPLE CHOICE ───────────────────────────────────────
+  {
+    type: 'mc', section: 'Multiple Choice',
+    q: 'Which of the following is NOT a type of system call?',
+    options: ['Process Control', 'File Management', 'Network Configuration', 'Device Management'],
+    answer: 2,
+    explanation: 'The 6 types of system calls are: Process Control, File Management, Device Management, Information Maintenance, Communications, and Protection. "Network Configuration" is not one of them.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'What does the "Accounting" service in an OS do?',
+    options: [
+      'Manages financial transactions of the company',
+      'Tracks which users use which resources and how much',
+      'Controls access to system resources',
+      'Allocates CPU cycles to processes'
+    ],
+    answer: 1,
+    explanation: 'Accounting keeps track of which users use how much and what kinds of computer resources — useful for billing or auditing purposes.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'Which API would a developer use when programming for UNIX and Linux systems?',
+    options: ['Win32 API', 'Java API', 'POSIX API', 'COM API'],
+    answer: 2,
+    explanation: 'POSIX API is the standard for POSIX-based systems, which includes virtually all versions of UNIX, Linux, and Mac OS X.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'In the Microkernel structure, which services remain in kernel mode?',
+    options: [
+      'File system, CPU scheduling, memory management',
+      'Memory management, CPU scheduling, and IPC only',
+      'All OS services to improve performance',
+      'User interface and application programs'
+    ],
+    answer: 1,
+    explanation: 'The microkernel retains ONLY the essential services in kernel mode: memory management, CPU scheduling, and Inter-Process Communication (IPC). Everything else moves to user space.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'Which OS structure is associated with MS-DOS?',
+    options: ['Layered Approach', 'Microkernel', 'Simple Structure', 'UNIX Structure'],
+    answer: 2,
+    explanation: 'MS-DOS uses a Simple Structure with no clear separation between system layers, making it less secure and harder to maintain.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'What is the primary role of System Programs?',
+    options: [
+      'To replace the operating system kernel',
+      'To provide a convenient environment for program development and execution',
+      'To manage hardware interrupts directly',
+      'To provide only networking services'
+    ],
+    answer: 1,
+    explanation: 'System programs provide a convenient environment for program development and execution, including file management, status information, compilers, communications tools, etc.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'Which of the following is an example of a "User Goal" in OS design?',
+    options: [
+      'Easy to implement and maintain',
+      'Flexible and error-free',
+      'Convenient to use and reliable',
+      'Easy to design and efficient'
+    ],
+    answer: 2,
+    explanation: 'User Goals focus on the end-user experience: convenient to use, easy to learn, reliable, safe, and fast. The other options describe System Goals.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'Which system call type handles creating and terminating processes?',
+    options: ['File Management', 'Information Maintenance', 'Process Control', 'Protection'],
+    answer: 2,
+    explanation: 'Process Control system calls handle: creating/terminating processes, loading/executing programs, allocating and freeing memory, and managing locks and debugging.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'The Touchscreen Interface relies on which of the following for text input?',
+    options: ['Physical keyboard only', 'Mouse clicks', 'Virtual keyboard and voice commands', 'CLI commands'],
+    answer: 2,
+    explanation: 'Touchscreen interfaces use gestures for actions and selections, virtual keyboards for text entry, and voice commands — since a physical mouse is not possible or desired.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'What does "File-System Manipulation" as an OS service include?',
+    options: [
+      'Only reading and writing files',
+      'Creating, deleting, searching files and managing permissions',
+      'Compiling and executing programs',
+      'Managing network file transfers only'
+    ],
+    answer: 1,
+    explanation: 'File-System Manipulation covers: creating, deleting, reading, writing, searching files and directories, listing file information, and permission management.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'Which language is typically used for the MAIN BODY of a modern operating system?',
+    options: ['Python', 'Assembly', 'C', 'Java'],
+    answer: 2,
+    explanation: 'Modern OSes use a mix of languages: Assembly for the lowest levels, C for the main body, and C++/Python/shell scripts for system programs.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'Which of the following best describes the "Protection" system call type?',
+    options: [
+      'Monitors CPU errors and reports them',
+      'Controls access to resources and manages permissions',
+      'Creates secure network connections',
+      'Schedules processes for CPU execution'
+    ],
+    answer: 1,
+    explanation: 'Protection system calls: control access to resources, get/set permissions, and allow/deny user access to system resources.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'In the Layered OS approach, each layer depends on:',
+    options: [
+      'Any layer in the system',
+      'Only the layer directly above it',
+      'Only the layer directly below it',
+      'The hardware directly'
+    ],
+    answer: 2,
+    explanation: 'In the Layered Approach, each layer uses ONLY the services provided by the layer directly BELOW it, creating a clean, modular hierarchy.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'What service does the OS provide when a program needs to read data from a disk?',
+    options: ['Error Detection', 'I/O Operations', 'Resource Allocation', 'Accounting'],
+    answer: 1,
+    explanation: 'I/O Operations manage the interaction between running programs and I/O devices or files — including reading data from disk.'
+  },
+  {
+    type: 'mc', section: null,
+    q: 'Which of the following is a "Background Service" in system programs?',
+    options: [
+      'Text editor',
+      'Web browser',
+      'Process scheduling service that runs from boot',
+      'Compiler'
+    ],
+    answer: 2,
+    explanation: 'Background Services launch at boot time and provide facilities like disk checking, process scheduling, error logging, and printing. They run continuously in the background.'
+  }
+];
+
+let mode = 'practice';
+let answered = {};
+let correctCount = 0;
+let wrongCount = 0;
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['practice','answers','reset'][i] === m);
+  });
+  const banner = document.getElementById('modeBanner');
+  banner.classList.toggle('show', m === 'answers');
+  if (m === 'answers') showAnswerKey();
+  else renderQuiz();
+}
+
+function renderQuiz() {
+  document.getElementById('scorePanel').classList.remove('show');
+  const container = document.getElementById('quizContent');
+  container.innerHTML = '';
+
+  let lastSection = null;
+  questions.forEach((q, idx) => {
+    if (q.section && q.section !== lastSection) {
+      lastSection = q.section;
+      const sec = document.createElement('div');
+      sec.className = 'section-label';
+      sec.textContent = q.section;
+      container.appendChild(sec);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card' + (answered[idx] !== undefined ? ' answered' : '');
+    card.id = 'card-' + idx;
+
+    const isAnswered = answered[idx] !== undefined;
+    const userAns = answered[idx];
+
+    card.innerHTML = `
+      <div class="q-meta">
+        <span class="q-num">Q${idx + 1}</span>
+        <span class="q-type ${q.type}">${q.type === 'tf' ? 'True / False' : 'Multiple Choice'}</span>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+        ${q.options.map((opt, i) => {
+          let cls = '';
+          if (isAnswered) {
+            if (i === q.answer) cls = 'correct';
+            else if (i === userAns) cls = 'wrong';
+          }
+          const keys = ['A','B','C','D'];
+          return `<button class="option ${cls}" onclick="answer(${idx}, ${i})" ${isAnswered ? 'disabled' : ''}>
+            <span class="opt-key">${q.type === 'tf' ? (i === 0 ? 'T' : 'F') : keys[i]}</span>
+            ${opt}
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="feedback ${isAnswered ? 'show ' + (userAns === q.answer ? 'correct-fb' : 'wrong-fb') : ''}">
+        <span class="fb-icon">${isAnswered ? (userAns === q.answer ? '✅' : '❌') : ''}</span>
+        <span>${isAnswered ? q.explanation : ''}</span>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+function showAnswerKey() {
+  document.getElementById('scorePanel').classList.remove('show');
+  const container = document.getElementById('quizContent');
+  container.innerHTML = '';
+
+  let lastSection = null;
+  questions.forEach((q, idx) => {
+    if (q.section && q.section !== lastSection) {
+      lastSection = q.section;
+      const sec = document.createElement('div');
+      sec.className = 'section-label';
+      sec.textContent = q.section;
+      container.appendChild(sec);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card answered';
+
+    const keys = ['A','B','C','D'];
+    card.innerHTML = `
+      <div class="q-meta">
+        <span class="q-num">Q${idx + 1}</span>
+        <span class="q-type ${q.type}">${q.type === 'tf' ? 'True / False' : 'Multiple Choice'}</span>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+        ${q.options.map((opt, i) => {
+          const cls = i === q.answer ? 'reveal' : '';
+          return `<button class="option ${cls}" disabled>
+            <span class="opt-key">${q.type === 'tf' ? (i === 0 ? 'T' : 'F') : keys[i]}</span>
+            ${opt}
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="feedback show correct-fb">
+        <span class="fb-icon">💡</span>
+        <span>${q.explanation}</span>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function answer(idx, chosen) {
+  if (answered[idx] !== undefined) return;
+  answered[idx] = chosen;
+
+  const q = questions[idx];
+  const card = document.getElementById('card-' + idx);
+  card.classList.add('answered');
+
+  const buttons = card.querySelectorAll('.option');
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === chosen) btn.classList.add('wrong');
+
+    const key = btn.querySelector('.opt-key');
+    if (i === q.answer) { key.style.background = 'var(--green)'; key.style.color = '#0d1117'; }
+    else if (i === chosen && chosen !== q.answer) { key.style.background = 'var(--red)'; key.style.color = '#fff'; }
+  });
+
+  const isCorrect = chosen === q.answer;
+  if (isCorrect) correctCount++; else wrongCount++;
+
+  const fb = card.querySelector('.feedback');
+  fb.className = 'feedback show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  fb.innerHTML = `<span class="fb-icon">${isCorrect ? '✅' : '❌'}</span><span>${q.explanation}</span>`;
+
+  updateProgress();
+
+  // Scroll to next unanswered
+  const nextUnanswered = questions.findIndex((_, i) => i > idx && answered[i] === undefined);
+  if (nextUnanswered !== -1) {
+    setTimeout(() => {
+      document.getElementById('card-' + nextUnanswered)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 600);
+  }
+
+  // All answered?
+  if (Object.keys(answered).length === questions.length) {
+    setTimeout(showScore, 800);
+  }
+}
+
+function updateProgress() {
+  const done = Object.keys(answered).length;
+  const total = questions.length;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progressText').textContent = done + ' / ' + total;
+}
+
+function showScore() {
+  const total = questions.length;
+  const correct = correctCount;
+  const wrong = wrongCount;
+  const skipped = total - correct - wrong;
+  const pct = Math.round(correct / total * 100);
+
+  document.getElementById('scoreNum').textContent = correct;
+  document.getElementById('scoreTot').textContent = '/ ' + total;
+  document.getElementById('statC').textContent = correct;
+  document.getElementById('statW').textContent = wrong;
+  document.getElementById('statS').textContent = skipped;
+
+  let label, msg;
+  if (pct >= 90) { label = '🏆 Excellent!'; msg = 'Outstanding performance! You\'re ready for the exam.'; }
+  else if (pct >= 75) { label = '🎯 Great Job!'; msg = 'Good understanding. Review the incorrect answers.'; }
+  else if (pct >= 60) { label = '📚 Keep Studying'; msg = 'You have the basics. Focus on the weak areas.'; }
+  else { label = '💪 Keep Practicing'; msg = 'Review the chapter summary and try again.'; }
+
+  document.getElementById('scoreLabel').textContent = label + ' — ' + pct + '%';
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('scorePanel').classList.add('show');
+  document.getElementById('scorePanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetAll() {
+  answered = {};
+  correctCount = 0;
+  wrongCount = 0;
+  mode = 'practice';
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  document.getElementById('modeBanner').classList.remove('show');
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderQuiz();
+</script>
+</body>
+</html>
